@@ -1,0 +1,184 @@
+:root {
+  --bg-obsidian: #07050a;
+  --bg-deep: #080609;
+  --bg-plum: #16091c;
+  --magenta: #c000f0;
+  --violet: #7925ff;
+  --gold-light: #fff799;
+  --gold-mid: #ffd600;
+  --gold-deep: #f59e0b;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: #ffffff;
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.classy-texture-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(192, 0, 240, 0.16), transparent 45%),
+    radial-gradient(circle at 82% 78%, rgba(121, 37, 255, 0.18), transparent 48%),
+    radial-gradient(circle at 55% 45%, rgba(250, 204, 21, 0.045), transparent 50%),
+    linear-gradient(160deg, #07050a 0%, #100718 52%, #07050a 100%);
+}
+
+.kit-weave-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 14px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(192, 0, 240, 0.03) 0px,
+      rgba(192, 0, 240, 0.03) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+}
+
+.editorial-grain {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  opacity: 0.05;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.football-shapes-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fb-shape {
+  position: absolute;
+  filter: drop-shadow(0 0 18px rgba(192, 0, 240, 0.35));
+  will-change: transform;
+}
+
+.anim-float-slow {
+  animation: driftRotateA 24s ease-in-out infinite alternate;
+}
+
+.anim-float-reverse {
+  animation: driftRotateB 28s ease-in-out infinite alternate;
+}
+
+.anim-glide {
+  animation: pitchGlide 20s ease-in-out infinite alternate;
+}
+
+.anim-spin-drift {
+  animation: slowSpin 34s linear infinite;
+}
+
+@keyframes driftRotateA {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate(40px, -32px) rotate(14deg) scale(1.06); }
+  100% { transform: translate(-25px, 28px) rotate(-10deg) scale(0.96); }
+}
+
+@keyframes driftRotateB {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate(-45px, 30px) rotate(-16deg) scale(1.05); }
+  100% { transform: translate(30px, -24px) rotate(12deg) scale(0.97); }
+}
+
+@keyframes pitchGlide {
+  0% { transform: translateY(0) translateX(0) rotate(-3deg); }
+  100% { transform: translateY(-35px) translateX(28px) rotate(4deg); }
+}
+
+@keyframes slowSpin {
+  0% { transform: rotate(0deg) translateX(12px); }
+  100% { transform: rotate(360deg) translateX(12px); }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 22s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.fv-btn {
+  background: linear-gradient(135deg, var(--magenta) 0%, var(--violet) 100%);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+
+.fv-btn:hover:not(:disabled) {
+  box-shadow: 0 0 28px rgba(192, 0, 240, 0.55);
+  transform: translateY(-1px);
+}
+
+.fv-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.fv-glass {
+  background: rgba(15, 9, 20, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.brand-bold {
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-weight: 900;
+  font-style: normal;
+  letter-spacing: 0.03em;
+}
+
+.grad-yellow {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-mid) 45%, var(--gold-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.grad-purple {
+  background: linear-gradient(135deg, #f5c6ff 0%, var(--magenta) 50%, var(--violet) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #080609;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(192, 0, 240, 0.45);
+  border-radius: 9999px;
+}

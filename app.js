@@ -6,8 +6,10 @@
   // =========================================================================
   // Paste your Supabase Project URL and Anon Key here for instant live DB sync,
   // or connect via Admin Panel -> Backend & Storage.
-  const HARDCODED_SUPABASE_CONFIG = null; // e.g., { url: 'https://xyz.supabase.co', anonKey: 'eyJ...' }
-
+  const HARDCODED_SUPABASE_CONFIG = {
+    url: 'https://boswyoqazgvjdtphiygi.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvc3d5b3Fhemd2amR0cGhpeWdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyODYxNjAsImV4cCI6MjExMTg2MjE2MH0.gSjpUJbcOcMu7a0MNoC0gfI6hvSg-veRV2IP8l7b1qs'
+  };
   const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
   const ALLOWED_CATEGORIES = ['National Team Jerseys', 'Club Jerseys', 'Retro Jerseys'];
   const ORDER_STATUSES = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled', 'Refunded'];

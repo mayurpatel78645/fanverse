@@ -4,12 +4,12 @@
   // =========================================================================
   // 1. CONSTANTS & CONFIGURATION
   // =========================================================================
-  // Paste your Supabase Project URL and Anon Key here for instant live DB sync,
-  // or connect via Admin Panel -> Backend & Storage.
   const HARDCODED_SUPABASE_CONFIG = {
     url: 'https://boswyoqazgvjdtphiygi.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvc3d5b3Fhemd2amR0cGhpeWdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyODYxNjAsImV4cCI6MjExMTg2MjE2MH0.gSjpUJbcOcMu7a0MNoC0gfI6hvSg-veRV2IP8l7b1qs'
+    anonKey:
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvc3d5b3Fhemd2amR0cGhpeWdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyODYxNjAsImV4cCI6MjExMTg2MjE2MH0.gSjpUJbcOcMu7a0MNoC0gfI6hvSg-veRV2IP8l7b1qs',
   };
+
   const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
   const ALLOWED_CATEGORIES = ['National Team Jerseys', 'Club Jerseys', 'Retro Jerseys'];
   const ORDER_STATUSES = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled', 'Refunded'];
@@ -204,6 +204,15 @@
     }
   }
 
+  function brandLockupHTML(iconHeight = 'h-9', wordmarkHeight = 'h-8') {
+    return `
+      <span class="inline-flex items-center gap-2.5">
+        <img src="assets/fv-logo.png" alt="FV" class="${iconHeight} w-auto object-contain drop-shadow-[0_0_12px_rgba(192,0,240,0.45)]" />
+        <img src="assets/fanverse-wordmark.png" alt="FANVERSE" class="${wordmarkHeight} w-auto object-contain drop-shadow-[0_0_12px_rgba(192,0,240,0.35)]" />
+      </span>
+    `;
+  }
+
   // =========================================================================
   // 3. LOCAL INDEXEDDB V2 LAYER (HIGH-CAPACITY OFFLINE CACHE & FALLBACK)
   // =========================================================================
@@ -354,7 +363,6 @@
     try {
       const client = window.supabase.createClient(cfg.url.trim(), cfg.anonKey.trim());
 
-      // Fetch initial products & orders from PostgreSQL
       const [{ data: prodRows, error: prodErr }, { data: ordRows, error: ordErr }] = await Promise.all([
         client.from('products').select('*').order('created_at', { ascending: false }),
         client.from('orders').select('*').order('created_at', { ascending: false }),
@@ -370,7 +378,6 @@
         state.products = prodRows.map(mapProductFromRow);
         for (const p of state.products) await idbPut('products', p);
       } else if (state.products.length > 0) {
-        // Seed empty Postgres database with initial catalog
         await client.from('products').upsert(state.products.map(mapProductToRow));
       }
 
@@ -379,7 +386,6 @@
         for (const o of state.orders) await idbPut('orders', o);
       }
 
-      // Subscribe to live PostgreSQL Realtime changes across devices
       if (state.cloud.channel) {
         await client.removeChannel(state.cloud.channel);
       }
@@ -457,7 +463,6 @@
       if (error) throw new Error(error.message);
     }
 
-    // Update local state & IndexedDB mirror
     for (const item of cartItems) {
       const prod = state.products.find((p) => p.id === item.productId);
       const col = prod?.colours.find((c) => c.name === item.colourName);
@@ -564,9 +569,10 @@
 
   function productCardHTML(p) {
     const price = effectivePrice(p);
-    const pct = p.discountPrice > 0 && p.discountPrice < p.price
-      ? Math.round(((p.price - p.discountPrice) / p.price) * 100)
-      : 0;
+    const pct =
+      p.discountPrice > 0 && p.discountPrice < p.price
+        ? Math.round(((p.price - p.discountPrice) / p.price) * 100)
+        : 0;
     const stock = totalStockOf(p);
     const coverImg = p.colours?.[0]?.images?.[0] || 'https://via.placeholder.com/600x750?text=FANVERSE';
 
@@ -653,11 +659,8 @@
         <div class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#07050a]/75 via-transparent to-[#07050a]"></div>
 
         <div class="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 text-center flex flex-col items-center space-y-6">
-          <div class="inline-flex items-center gap-3 rounded-2xl fv-glass border-[#C000F0]/40 px-5 py-2.5 shadow-[0_0_30px_rgba(192,0,240,0.3)]">
-            <span class="inline-flex items-center justify-center rounded-xl border border-[#C000F0]/50 bg-[#080609] px-3 py-1.5">
-              <span class="brand-bold text-2xl sm:text-3xl leading-none"><span class="grad-yellow">F</span><span class="grad-purple">V</span></span>
-            </span>
-            <span class="brand-bold text-3xl sm:text-4xl leading-none"><span class="grad-yellow">FAN</span><span class="grad-purple">VERSE</span></span>
+          <div class="inline-flex items-center rounded-2xl fv-glass border-[#C000F0]/40 px-5 py-2.5 shadow-[0_0_30px_rgba(192,0,240,0.3)]">
+            ${brandLockupHTML('h-10 sm:h-12', 'h-9 sm:h-11')}
           </div>
 
           <div class="flex flex-wrap justify-center gap-2.5">
@@ -725,8 +728,9 @@
       </section>
 
       <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <h2 class="font-italian text-3xl sm:text-4xl font-bold mb-6">
-          Why Choose <span class="brand-bold"><span class="grad-yellow">FAN</span><span class="grad-purple">VERSE</span></span>
+        <h2 class="font-italian text-3xl sm:text-4xl font-bold mb-6 flex flex-wrap items-center gap-3">
+          <span>Why Choose</span>
+          <img src="assets/fanverse-wordmark.png" alt="FANVERSE" class="h-8 sm:h-9 w-auto object-contain" />
         </h2>
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           ${['Jerseys For Every Fan', 'Quality With Affordability', 'Free Shipping Above ₹999', 'Available 24/7']
@@ -801,8 +805,9 @@
       <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div>
-            <h1 class="font-italian text-4xl font-bold">
-              CATALOGO <span class="brand-bold"><span class="grad-yellow">FAN</span><span class="grad-purple">VERSE</span></span>
+            <h1 class="font-italian text-4xl font-bold flex flex-wrap items-center gap-3">
+              <span>CATALOGO</span>
+              <img src="assets/fanverse-wordmark.png" alt="FANVERSE" class="h-8 sm:h-9 w-auto object-contain" />
             </h1>
             <p id="shop-count-label" class="text-sm text-[#9D95A8]">${countText}</p>
           </div>
@@ -1126,8 +1131,9 @@
     return `
       <div class="mx-auto max-w-xl px-4 py-16">
         <form id="contact-form" class="rounded-3xl fv-glass p-8 space-y-4">
-          <h1 class="font-italian text-3xl font-bold">
-            Contact <span class="brand-bold"><span class="grad-yellow">FAN</span><span class="grad-purple">VERSE</span></span>
+          <h1 class="font-italian text-3xl font-bold flex flex-wrap items-center gap-3">
+            <span>Contact</span>
+            <img src="assets/fanverse-wordmark.png" alt="FANVERSE" class="h-8 w-auto object-contain" />
           </h1>
           <p class="text-sm text-[#9D95A8]">support@fanverse.store • Available 24/7</p>
           <input type="email" required placeholder="Your Email" class="w-full rounded-xl border border-white/15 bg-[#080609] px-4 py-3 text-sm text-white focus:border-[#C000F0] focus:outline-none" />
@@ -1146,12 +1152,7 @@
       <div class="mx-auto flex min-h-[70vh] max-w-md items-center px-4 py-16">
         <form id="admin-login-form" class="w-full rounded-3xl fv-glass border-[#C000F0]/40 p-8 space-y-5 shadow-2xl">
           <div class="flex flex-col items-center gap-3">
-            <div class="flex items-center gap-2">
-              <span class="inline-flex items-center justify-center rounded-xl border border-[#C000F0]/50 bg-[#080609] px-3 py-1">
-                <span class="brand-bold text-2xl leading-none"><span class="grad-yellow">F</span><span class="grad-purple">V</span></span>
-              </span>
-              <span class="brand-bold text-2xl leading-none"><span class="grad-yellow">FAN</span><span class="grad-purple">VERSE</span></span>
-            </div>
+            ${brandLockupHTML('h-10', 'h-8')}
             <h1 class="font-italian text-3xl font-bold">Admin Access Only</h1>
             <p class="text-xs text-[#9D95A8] text-center">Enter authorized administrator credentials to manage products, inventory, and PostgreSQL backend sync.</p>
           </div>
@@ -1390,9 +1391,7 @@
       <div class="mx-auto max-w-7xl px-4 py-8 grid gap-6 lg:grid-cols-12">
         <aside class="lg:col-span-3 rounded-3xl fv-glass border-[#C000F0]/35 p-5 h-fit space-y-2">
           <div class="flex items-center gap-2.5 pb-3 border-b border-white/10">
-            <span class="inline-flex items-center justify-center rounded-xl border border-[#C000F0]/50 bg-[#080609] px-2.5 py-1">
-              <span class="brand-bold text-lg leading-none"><span class="grad-yellow">F</span><span class="grad-purple">V</span></span>
-            </span>
+            <img src="assets/fv-logo.png" alt="FV" class="h-9 w-auto object-contain" />
             <div>
               <p class="font-italian text-lg font-bold text-[#E89DFF]">ADMIN STUDIO</p>
               <p class="text-[10px] text-[#9D95A8]">${ADMIN_EMAIL}</p>
